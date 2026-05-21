@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Side {
+  Sell
+  Buy
+  Short
+  Long
+}
+
+enum OrderStatus {
+  Open
+  Filled
+  Cancelled
+}
+
+enum FillType {
+  Maker
+  Taker
+}
+
+enum OrderType {
+  Limit
+  Market
+}
+
+model User { 
+  id          String      @id @default(nanoid())
+  email       String      @unique
+  name        String
+  password    String
+  createdAt   DateTime    @default(now())
+
+  orders      OrderHistory[]
+}
+
+model Stocks {
+  id          String    @id @default(nanoid())
+  name        String    @unique
+  symbol      String
+  createdAt   DateTime  @default(now())
+
+  orders      OrderHistory[]
+}
+
+model OrderHistory {
+  id              String    @id @default(nanoid())
+  userId          String  
+  stockId         String
+  type            OrderType
+  side            Side
+  status          OrderStatus
+  price           Float
+  filledQuantity  Int
+  totalQuantity   Int
+  createdAt       DateTime  @default(now())
+
+  user      User    @relation(fields: [userId], references: [id])
+  stock     Stocks  @relation(fields: [stockId],references: [id])
+  fills     Fills[]
+}
+
+model Fills {
+  id          String    @id @default(nanoid())
+  orderId     String
+  type        FillType
+  quantity    Float
+  price       Float
+  fees        Float
+  createdAt   DateTime  @default(now())
+
+  order     OrderHistory    @relation(fields: [orderId], references: [id])
+}
